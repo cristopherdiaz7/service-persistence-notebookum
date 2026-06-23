@@ -11,16 +11,15 @@ services:
                     cpus: '0.50'
                     memory: 512M
         networks:
-            notebookum-network:
+            redum:
                 aliases:
                 - persistence.universidad.localhost
-            internal-network:
-                aliases:
-                - persistence-db
         labels:
             - "traefik.enable=true"
             - "traefik.http.routers.persistence.rule=Host(`persistence.universidad.localhost`)"
-            - "traefik.http.services.persistence.loadbalancer.server.port=5000" #siempre es 5000
+            - "traefik.http.routers.persistence.entrypoints=https"
+            - "traefik.http.routers.persistence.tls=true"
+            - "traefik.http.services.persistence.loadbalancer.server.port=5000"
             # BULKHEAD PATTERN: Protect DB from connection starvation
             - "traefik.http.middlewares.bulkhead-persistence.inflightreq.amount=50"
             - "traefik.http.routers.persistence.middlewares=bulkhead-persistence"
@@ -40,7 +39,5 @@ services:
             - DB_PASSWORD=${DB_PASSWORD}
 
 networks:
-    notebookum-network:
+    redum:
         external: true
-    internal-network:
-        internal: true
